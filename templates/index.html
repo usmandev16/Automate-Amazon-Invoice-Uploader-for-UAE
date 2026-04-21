@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Amazon Orders">
+    <meta name="theme-color" content="#232f3e">
+    <meta name="description" content="Amazon Orders - Order Management Dashboard">
+    <title>Amazon Orders</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-left">
+                <div class="logo-icon">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/>
+                        <line x1="3" y1="6" x2="21" y2="6"/>
+                        <path d="M16 10a4 4 0 01-8 0"/>
+                    </svg>
+                </div>
+                <div class="header-title">
+                    <h1>Amazon Orders</h1>
+                    <span class="header-subtitle">Order Management Dashboard</span>
+                </div>
+            </div>
+            <div class="header-buttons">
+                <div id="storeInfo" class="store-info hidden">
+                    <span id="storeName" class="store-name"></span>
+                    <span id="storeRegion" class="store-region"></span>
+                </div>
+                <button id="uploadBtn" class="btn-secondary">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/>
+                    </svg>
+                    Upload
+                </button>
+                <button id="fetchBtn" class="btn-primary">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="fetch-icon">
+                        <path d="M21 12a9 9 0 11-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/>
+                        <path d="M21 3v5h-5"/>
+                    </svg>
+                    <span class="btn-text">Fetch Orders</span>
+                    <span class="spinner hidden"></span>
+                </button>
+            </div>
+        </header>
+
+        <div id="errorMessage" class="error-message hidden"></div>
+
+        <div id="orderStats" class="order-stats hidden">
+            <div class="stats-left">
+                <div class="stats-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+                        <path d="M9 12h6M9 16h6"/>
+                    </svg>
+                </div>
+                <div class="stats-text">
+                    <span class="stats-count" id="orderCount">0</span>
+                    <span class="stats-label">orders found</span>
+                </div>
+            </div>
+            <div class="stats-right">
+                <span class="selected-count" id="selectedCount">0 selected</span>
+                <button id="noInvoiceBtn" class="btn-no-invoice">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
+                        <path d="M14 2v6h6"/>
+                        <line x1="9" y1="15" x2="15" y2="15"/>
+                    </svg>
+                    Select Orders with No Invoice
+                    <span class="no-invoice-count" id="noInvoiceCount">0</span>
+                </button>
+                <button id="uploadToAmazonBtn" class="btn-upload-amazon">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/>
+                    </svg>
+                    Upload to Amazon
+                </button>
+            </div>
+        </div>
+
+        <!-- Order Tabs -->
+        <div class="order-tabs-container">
+            <button class="order-tab-btn active" data-tab="current">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/>
+                </svg>
+                Current Orders
+                <span class="tab-badge" id="currentOrdersCount">0</span>
+            </button>
+            <button class="order-tab-btn" data-tab="past">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/>
+                </svg>
+                Past Orders
+                <span class="tab-badge" id="pastOrdersCount">0</span>
+            </button>
+        </div>
+
+        <div class="table-container">
+            <table id="ordersTable">
+                <thead>
+                    <tr>
+                        <th class="checkbox-col"><input type="checkbox" id="selectAll" title="Select All"></th>
+                        <th>Order ID</th>
+                        <th>Date</th>
+                        <th>Customer</th>
+                        <th>Status</th>
+                        <th>Total</th>
+                        <th>Items</th>
+                        <th>Invoice</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="ordersBody">
+                    <tr class="empty-row">
+                        <td colspan="9">Click "Fetch Orders" to load order data</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Hidden container for invoice rendering -->
+    <div id="invoiceContainer" style="position: absolute; left: -9999px; top: 0;"></div>
+
+    <!-- Upload Modal -->
+    <div id="uploadModal" class="modal hidden">
+        <div class="modal-backdrop"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Upload Order Data</h2>
+                <button class="modal-close" id="closeModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="upload-tabs">
+                    <button class="tab-btn active" data-tab="file">File Upload</button>
+                    <button class="tab-btn" data-tab="paste">Paste Data</button>
+                </div>
+
+                <div class="tab-content active" id="tab-file">
+                    <div class="upload-dropzone" id="dropzone">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/>
+                        </svg>
+                        <p>Drag & drop your file here</p>
+                        <span>or</span>
+                        <label class="file-select-btn">
+                            Browse Files
+                            <input type="file" id="fileInput" accept=".pdf,.xml,.csv,.json" hidden>
+                        </label>
+                        <p class="file-types">Supported: PDF, XML, CSV, JSON</p>
+                    </div>
+                    <div class="selected-file hidden" id="selectedFile">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
+                            <polyline points="14,2 14,8 20,8"/>
+                        </svg>
+                        <span id="fileName"></span>
+                        <button class="remove-file" id="removeFile">&times;</button>
+                    </div>
+                </div>
+
+                <div class="tab-content" id="tab-paste">
+                    <textarea id="pasteData" placeholder="Paste your order data here (XML, JSON, or CSV format)..."></textarea>
+                    <div class="format-select">
+                        <label>Data Format:</label>
+                        <select id="dataFormat">
+                            <option value="auto">Auto-detect</option>
+                            <option value="xml">XML</option>
+                            <option value="json">JSON</option>
+                            <option value="csv">CSV</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-cancel" id="cancelUpload">Cancel</button>
+                <button class="btn-process" id="processUpload">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 12a9 9 0 11-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/>
+                    </svg>
+                    Process Data
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Credential Setup Modal -->
+    <div id="credentialModal" class="modal hidden">
+        <div class="modal-backdrop"></div>
+        <div class="modal-content credential-modal">
+            <div class="modal-header credential-header">
+                <div class="credential-header-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                        <path d="M7 11V7a5 5 0 0110 0v4"/>
+                    </svg>
+                </div>
+                <div>
+                    <h2>API Configuration</h2>
+                    <p class="credential-subtitle" id="credentialSubtitle">Configure real Amazon Seller API credentials</p>
+                </div>
+                <button class="credential-close" id="credentialClose">&times;</button>
+            </div>
+            <div class="modal-body credential-body">
+                <div id="credentialError" class="credential-error hidden"></div>
+                <div id="credentialSuccess" class="credential-success hidden"></div>
+
+                <div class="credential-section">
+                    <h3>Amazon LWA Credentials</h3>
+                    <div class="credential-row">
+                        <div class="credential-field">
+                            <label for="lwaAppId">Client ID (LWA App ID)</label>
+                            <input type="text" id="lwaAppId" placeholder="amzn1.application-oa2-client.YOUR_APP_ID">
+                        </div>
+                        <div class="credential-field">
+                            <label for="lwaClientSecret">Client Secret</label>
+                            <input type="password" id="lwaClientSecret" placeholder="Enter client secret">
+                        </div>
+                    </div>
+                    <div class="credential-field">
+                        <label for="refreshToken">Refresh Token</label>
+                        <input type="password" id="refreshToken" placeholder="Atzr|xxx...">
+                    </div>
+                </div>
+
+                <div class="credential-section">
+                    <h3>AWS Credentials</h3>
+                    <div class="credential-row">
+                        <div class="credential-field">
+                            <label for="awsAccessKey">AWS Access Key</label>
+                            <input type="text" id="awsAccessKey" placeholder="AKIA... (your actual AWS access key)">
+                        </div>
+                        <div class="credential-field">
+                            <label for="awsSecretKey">AWS Secret Key</label>
+                            <input type="password" id="awsSecretKey" placeholder="Enter your actual AWS secret key">
+                        </div>
+                    </div>
+                    <div class="credential-field">
+                        <label for="roleArn">Role ARN</label>
+                        <input type="text" id="roleArn" placeholder="arn:aws:iam::YOUR_ACCOUNT_ID:role/amazon-sp-api-role">
+                    </div>
+                </div>
+
+                <div class="credential-section">
+                    <h3>Marketplace & Seller Info</h3>
+                    <div class="credential-row">
+                        <div class="credential-field">
+                            <label for="marketplaceId">Marketplace</label>
+                            <select id="marketplaceId">
+                                <option value="A17E79C6D8DWNP">Saudi Arabia (amazon.sa)</option>
+                                <option value="A2VIGQ35RCS4UG">UAE (amazon.ae)</option>
+                                <option value="ARBP9OOSHTCHU">Egypt (amazon.eg)</option>
+                                <option value="ATVPDKIKX0DER">United States (amazon.com)</option>
+                                <option value="A1F83G8C2ARO7P">United Kingdom (amazon.co.uk)</option>
+                            </select>
+                        </div>
+                        <div class="credential-field">
+                            <label for="sellerName">Seller/Company Name</label>
+                            <input type="text" id="sellerName" placeholder="Your Company Name">
+                        </div>
+                    </div>
+                    <div class="credential-row">
+                        <div class="credential-field">
+                            <label for="sellerVat">VAT Number (Optional)</label>
+                            <input type="text" id="sellerVat" placeholder="300000000000003">
+                        </div>
+                        <div class="credential-field">
+                            <label for="sellerBrand">Brand Name (Optional)</label>
+                            <input type="text" id="sellerBrand" placeholder="Your Brand">
+                        </div>
+                    </div>
+                    <div class="credential-field">
+                        <label for="sellerAddress">Business Address (Optional)</label>
+                        <input type="text" id="sellerAddress" placeholder="Riyadh, Saudi Arabia">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer credential-footer">
+                <button class="btn-instructions" id="instructionsBtn">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"/>
+                        <line x1="12" y1="16" x2="12" y2="12"/>
+                        <line x1="12" y1="8" x2="12.01" y2="8"/>
+                    </svg>
+                    Instructions
+                </button>
+                <button class="btn-cancel" id="skipCredentials">Skip for Now</button>
+                <button class="btn-test-connection" id="testConnection">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M22 11.08V12a10 10 0 11-5.93-9.14"/>
+                        <polyline points="22,4 12,14.01 9,11.01"/>
+                    </svg>
+                    Test Connection
+                </button>
+                <button class="btn-save-credentials" id="saveCredentials">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/>
+                        <polyline points="17,21 17,13 7,13 7,21"/>
+                        <polyline points="7,3 7,8 15,8"/>
+                    </svg>
+                    Save & Connect
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Instructions Modal -->
+    <div id="instructionsModal" class="modal hidden">
+        <div class="modal-backdrop"></div>
+        <div class="modal-content instructions-modal">
+            <div class="modal-header">
+                <h2>How to Get Your Credentials</h2>
+                <button class="modal-close" id="closeInstructions">&times;</button>
+            </div>
+            <div class="modal-body instructions-body">
+                <div class="instructions-section">
+                    <h3>Required Credentials</h3>
+                    <p>You need to obtain 6 key credentials:</p>
+                    <ul>
+                        <li>LWA App ID (LWA_APP_ID)</li>
+                        <li>LWA Client Secret (LWA_CLIENT_SECRET)</li>
+                        <li>SP-API Refresh Token (SP_API_REFRESH_TOKEN)</li>
+                        <li>AWS Access Key (AWS_ACCESS_KEY)</li>
+                        <li>AWS Secret Key (AWS_SECRET_KEY)</li>
+                        <li>IAM Role ARN (SP_API_ROLE_ARN)</li>
+                    </ul>
+                </div>
+
+                <div class="instructions-section">
+                    <h3>1. Login with Amazon (LWA) Credentials</h3>
+                    <ol>
+                        <li>Go to <strong>Amazon Developer Console</strong></li>
+                        <li>Sign in with your Amazon UAE Seller Central account</li>
+                        <li>Navigate to <strong>Apps & Services → Developer Apps</strong></li>
+                        <li>Create a new application or select existing one</li>
+                        <li>Go to <strong>App credentials</strong> section</li>
+                        <li>Copy your <strong>Client ID</strong> (= LWA_APP_ID)</li>
+                        <li>Copy your <strong>Client Secret</strong> (= LWA_CLIENT_SECRET)</li>
+                    </ol>
+                </div>
+
+                <div class="instructions-section">
+                    <h3>2. SP-API Refresh Token</h3>
+                    <ol>
+                        <li>In Seller Central (sellercentral.amazon.ae), go to <strong>Tools → Authorise PPC API access</strong></li>
+                        <li>Click <strong>View authorisation token</strong></li>
+                        <li>Copy the <strong>Refresh Token</strong> (= SP_API_REFRESH_TOKEN)</li>
+                    </ol>
+                </div>
+
+                <div class="instructions-section">
+                    <h3>3. AWS IAM Credentials</h3>
+                    <ol>
+                        <li>Sign into your <strong>AWS Console</strong> (same AWS account linked to your seller account)</li>
+                        <li>Navigate to <strong>IAM → Users</strong></li>
+                        <li>Create or select your user</li>
+                        <li>Go to <strong>Security credentials</strong> tab</li>
+                        <li>Create new <strong>Access Key</strong> and <strong>Secret Access Key</strong></li>
+                        <li>Copy both values (= AWS_ACCESS_KEY and AWS_SECRET_KEY)</li>
+                    </ol>
+                </div>
+
+                <div class="instructions-section">
+                    <h3>4. IAM Role ARN</h3>
+                    <ol>
+                        <li>In <strong>IAM → Roles</strong>, find or create a role for SP-API</li>
+                        <li>Copy the <strong>ARN</strong> (format: arn:aws:iam::123456789012:role/YourRoleName)</li>
+                    </ol>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-cancel" id="closeInstructionsBtn">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Connection Status Indicator -->
+    <div id="connectionStatus" class="connection-status hidden">
+        <div class="connection-indicator"></div>
+        <span class="connection-text"></span>
+    </div>
+
+    <!-- API Settings Button (Bottom Right) -->
+    <button id="apiSettingsBtn" class="api-settings-btn" title="Connect to Amazon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/>
+        </svg>
+        <span>Connect to Amazon</span>
+    </button>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
